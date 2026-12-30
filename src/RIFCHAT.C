@@ -2688,7 +2688,7 @@ loadacts(void)
                catastro("TLC: Action #%d null!",msgnum-ACTIONS);
           }
           if ((len=strlen(word)) >= WORDSZ) {
-               catastro("TLC: Action #%d too LONG!",msgnum-ACTIONS);
+               catastro("TLC: Action #%d too long!",msgnum-ACTIONS);
           }
           movmem(word,actions[i].word,len);
           type=chropt(msgnum+1);
