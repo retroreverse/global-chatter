@@ -1,3 +1,12 @@
+#ifdef GCWINNT
+/*
+ * RIFCHAT.C - Rifster's Global Teleconference (Global Chatter) V2.90 for Worldgroup NT.
+ *
+ * Gives every user 36 chat channels, each tuned to one of two billion
+ * frequencies, that work from anywhere on the system.
+ * HANDOFF.md records the toolchain and the byte-identical rebuild contract.
+ */
+#else
 /*
  * RIFCHAT.C - Rifster's Global Teleconference (Global Chatter) V2.90 for DOS.
  *
@@ -5,17 +14,27 @@
  * frequencies, that work from anywhere on the system.
  * HANDOFF.md records the toolchain and the byte-identical rebuild contract.
  */
+#endif
 
+#ifndef GCWINNT
 /* The module passes opnbtv() a third argument, which the function ignores.
    The SDK's two-parameter prototype would reject it. */
 #define opnbtv opnbtv_prototype
+#endif
 #include "gcomm.h"
 #include "majorbbs.h"
+#ifndef GCWINNT
 #undef opnbtv
 BTVFILE *opnbtv();
+#endif
 
+#ifdef GCWINNT
+#include "RIFCHATM.H"              /* message numbers, from RIFCHAT.MSG    */
+#include "LICENSE.H"               /* constants of the activation check    */
+#else
 #include "rifchatm.h"              /* message numbers, from RIFCHAT.MSG    */
 #include "license.h"               /* constants of the activation check    */
+#endif
 
 #define VERSION  "v2.90"
 #define VENDOR   "Rifster Enterprises (C)1997"
@@ -56,6 +75,16 @@ BTVFILE *opnbtv();
                      || ((chr) >= 'a' && (chr) <= 'z'))
 
 struct gcrec {                     /* RIFCHAT.DAT record                   */
+#ifdef GCWINNT
+     CHAR userid[UIDSIZ];          /* +0x00 user-id, or DEMOUID            */
+     LONG freqs[NDIGIT];           /* +0x20 frequencies of channels 0-9    */
+     SHORT flags;                  /* +0x48 GCxxxx, or demo days left      */
+     CHAR unused[4];               /* +0x4A                                */
+     CHAR curchn;                  /* +0x4E current channel                */
+     LONG lfreqs[NCHANS-NDIGIT];   /* +0x50 frequencies of channels A-Z    */
+     CHAR nick[UIDSIZ];            /* +0xB8 nickname                       */
+     CHAR spare[101];              /* +0xD6                                */
+#else
      char userid[UIDSIZ];          /* +0x00 user-id, or DEMOUID            */
      long freqs[NDIGIT];           /* +0x1E frequencies of channels 0-9    */
      int flags;                    /* +0x46 GCxxxx, or demo days left      */
@@ -64,23 +93,71 @@ struct gcrec {                     /* RIFCHAT.DAT record                   */
      long lfreqs[NCHANS-NDIGIT];   /* +0x4D frequencies of channels A-Z    */
      char nick[UIDSIZ];            /* +0xB5 nickname                       */
      char spare[101];              /* +0xD3                                */
+#endif
 };
 
 struct chanusr {                   /* per-user data                        */
+#ifdef GCWINNT
+     LONG freq[NCHANS];            /* +0x00 frequency of each channel      */
+     INT flags;                    /* +0x90 GCxxxx                         */
+     CHAR unused[4];               /* +0x94                                */
+     CHAR curchn;                  /* +0x98 current channel                */
+     CHAR busy;                    /* +0x99 announced as busy              */
+     CHAR nick[UIDSIZ];            /* +0x9A nickname                       */
+#else
      long freq[NCHANS];            /* +0x00 frequency of each channel      */
      int flags;                    /* +0x90 GCxxxx                         */
      char unused[4];               /* +0x92                                */
      char curchn;                  /* +0x96 current channel                */
      char busy;                    /* +0x97 announced as busy              */
      char nick[UIDSIZ];            /* +0x98 nickname                       */
+#endif
 };
 
 struct action {                    /* action word                          */
+#ifdef GCWINNT
+     CHAR word[WORDSZ];            /* +0x00 the word                       */
+     CHAR type;                    /* +0x0C S)imple D)irected B)oth Y)typed*/
+     INT msgno;                    /* +0x10 its first message              */
+#else
      char word[WORDSZ];            /* +0x00 the word                       */
      char type;                    /* +0x0C S)imple D)irected B)oth Y)typed*/
      int msgno;                    /* +0x0D its first message              */
+#endif
 };
 
+#ifdef GCWINNT
+INT gclogon(VOID);
+VOID gchangup(VOID);
+VOID gcmidnt(VOID);
+VOID gcdelact(CHAR *userid);
+VOID gcfinish(VOID);
+VOID EXPORT init__rifchat(VOID);
+VOID EXPORT reload__rifchat(VOID);
+VOID chkreg(VOID);
+VOID loadacts(VOID);
+VOID swapchn(INT chn1,INT chn2);
+VOID toone(INT unum,INT msgnum,CHAR *insert1,CHAR *insert2,CHAR *insert3);
+INT doaction(VOID);
+INT simple(VOID);
+INT directed(VOID);
+INT either(VOID);
+VOID typed(VOID);
+CHAR *hisher(INT unum);
+VOID goahead(VOID);
+INT mayuse(VOID);
+struct action *findact(CHAR *word);
+INT findusr(CHAR *name,INT exact);
+CHAR *tvcmd(VOID);
+CHAR *tvinch(VOID);
+CHAR *tvsuper(VOID);
+CHAR *tvpow0(VOID);
+CHAR *tvpow1(VOID);
+CHAR *tvpow2(VOID);
+CHAR *tvmaxpub(VOID);
+CHAR *tvdirect(VOID);
+VOID dirmsg(VOID);
+#else
 int gclogon(void);
 void gchangup(void);
 void gcmidnt(void);
@@ -111,8 +188,13 @@ char *tvpow2(void);
 char *tvmaxpub(void);
 char *tvdirect(void);
 void dirmsg(void);
+#endif
 
+#ifdef GCWINNT
+SHORT codacc=CODSEED;              /* accumulator of codidx()              */
+#else
 int codacc=CODSEED;                /* accumulator of codidx()              */
+#endif
 
 struct module rifchat={            /* module interface block               */
      "",                           /*    description for main menu         */
@@ -127,6 +209,16 @@ struct module rifchat={            /* module interface block               */
      gcfinish                      /*    finish-up (sys shutdown) routine  */
 };
 
+#ifdef GCWINNT
+struct uidxrf uidxrf;              /* WGSXRF2.DAT record buffer             */
+CHAR codchr[NCODCH];               /* characters of an activation code     */
+SHORT actok;                       /* the activation code is right         */
+SHORT actreq;                      /* what actok is when registered        */
+CHAR *actcode;                     /* ACTCOD: activation code              */
+HMCVFILE gcmb;                     /* RIFCHAT.MCV                          */
+DFAFILE *gcbb;                     /* RIFCHAT.DAT                          */
+DFAFILE *xrfbb;                    /* WGSXRF2.DAT                           */
+#else
 struct uidxrf uidxrf;              /* BBSXRF.DAT record buffer             */
 char codchr[NCODCH];               /* characters of an activation code     */
 int actok;                         /* the activation code is right         */
@@ -135,9 +227,37 @@ char *actcode;                     /* ACTCOD: activation code              */
 FILE *gcmb;                        /* RIFCHAT.MCV                          */
 BTVFILE *gcbb;                     /* RIFCHAT.DAT                          */
 BTVFILE *xrfbb;                    /* BBSXRF.DAT                           */
+#endif
 struct chanusr *chnusr;            /* one per user number                  */
 struct chanusr *cuptr;             /*   and that of the current user       */
 struct gcrec nickrec;              /* record of a user who is not online   */
+#ifdef GCWINNT
+CHAR inccmd[11];                   /* INCCMD: BBS command in inchat mode   */
+CHAR chatky[KEYSIZ];               /* CHATKY: key to use the module        */
+CHAR invstr[25];                   /* INVSTR: the module's command         */
+CHAR sprcmd[3];                    /* SPRCMD: speaks on current channel    */
+CHAR pwcmd0[3];                    /* PWCMDn: speaks on channel n          */
+CHAR pwcmd1[3];
+CHAR pwcmd2[3];
+CHAR annent;                       /* announce users who enter             */
+CHAR annext;                       /*   who leave                          */
+CHAR annbsy;                       /*   who go busy                        */
+CHAR wordno;                       /* margv[] index of the first word      */
+CHAR dircmd[3];                    /* DIRECM: starts a directed message    */
+INT chan;                          /* channel in use                       */
+INT newoff;                        /* NUMODE: channels off for new users   */
+INT newnoan;                       /* NUANNC: no announcements for them    */
+INT invlen;                        /* length of invstr                     */
+INT sprlen;                        /*   of sprcmd                          */
+INT pwlen0;                        /*   of pwcmd0 to pwcmd2                */
+INT pwlen1;
+INT pwlen2;
+LONG deffrq0;                      /* DEFAULTn: frequency for new users    */
+LONG deffrq1;
+LONG deffrq2;
+LONG maxpub;                       /* MAXPUBF: highest public frequency    */
+INT savothusn;                     /* othusn while a message is injected   */
+#else
 char inccmd[11];                   /* INCCMD: BBS command in inchat mode   */
 char chatky[KEYSIZ];               /* CHATKY: key to use the module        */
 char invstr[25];                   /* INVSTR: the module's command         */
@@ -163,13 +283,31 @@ long deffrq1;
 long deffrq2;
 long maxpub;                       /* MAXPUBF: highest public frequency    */
 int savothusn;                     /* othusn while a message is injected   */
+#endif
 struct gcrec gcrec;                /* RIFCHAT.DAT record buffer            */
 struct action *actions;            /* action words, in order               */
+#ifdef GCWINNT
+INT nactions;                      /* NACTNS: how many                     */
+INT actmsg;                        /* first message of the action word     */
+CHAR actword[WORDSZ];              /* action word typed, in lower case     */
+#else
 int nactions;                      /* NACTNS: how many                     */
 int actmsg;                        /* first message of the action word     */
 char actword[WORDSZ];              /* action word typed, in lower case     */
+#endif
 struct action *actptr;             /* action word found                    */
 
+#ifdef GCWINNT
+/*
+ * Get the next character of the activation code.
+ * Returns the index in codchr[].
+ * Original address: 0x0040115C.
+ */
+SHORT
+codidx(
+CHAR digit,                        /* digit of the registration number     */
+SHORT acc)                         /* accumulator so far                   */
+#else
 /*
  * Get the next character of the activation code.
  * Returns the index in codchr[].
@@ -179,15 +317,23 @@ int
 codidx(
 char digit,                        /* digit of the registration number     */
 int acc)                           /* accumulator so far                   */
+#endif
 {
+#ifdef GCWINNT
+     UINT code,idx;
+     INT i,parts=0,sum=0,rem;
+#else
      long parts;
      unsigned long idx;
      int sum;
      int rem;
      int i;
+#endif
 
+#ifndef GCWINNT
      parts=0L;
      sum=0;
+#endif
      rem=codacc%CODMOD;
      for (i=0 ; i < ALPHSZ-1 ; i++) {
           if (codchr[i+1]-codchr[i] != 1) {
@@ -195,25 +341,60 @@ int acc)                           /* accumulator so far                   */
           }
      }
      for (i=0 ; i < NCODCH ; i++) {
+#ifdef GCWINNT
+          sum+=codchr[i];
+#else
           sum=sum+codchr[i];
+#endif
      }
      if (sum != CODSUM) {
           catastro(EMPTY);
      }
      for (i=1 ; i < 5 ; i++) {
+#ifdef GCWINNT
+          parts+=acc/i;
+#else
           parts=parts+acc/i;
+#endif
      }
+#ifdef GCWINNT
+     code=digit*parts+rem;
+     while (code > CODMOD) {
+          code=code%CODMOD;
+#else
      idx=parts*digit+rem;
      while (idx > CODMOD) {
           idx%=CODMOD;
+#endif
      }
+#ifdef GCWINNT
+     idx=code;
+     codacc+=code;
+     return(idx);
+#else
      codacc=codacc+(int)idx;
      return((int)idx);
+#endif
 }
 
+#ifdef GCWINNT
+VOID busychk(VOID);
+INT command(VOID);
+#else
 /* Redeclared: the functions from here on address codchr[] as external data */
 extern char codchr[];
+#endif
 
+#ifdef GCWINNT
+/*
+ * Initialize the module.
+ * Open the message and data files, count the demo days, check the activation
+ * code and register the global command, text variables and busy check.
+ * Original address: 0x0040120B.
+ */
+VOID EXPORT
+init__rifchat(VOID)
+#else
 void busychk(void);
 int command(void);
 
@@ -225,9 +406,15 @@ int command(void);
  */
 void EXPORT
 init__rifchat(void)
+#endif
 {
+#ifdef GCWINNT
+     INT i;
+     INT letter;
+#else
      int i;
      int letter;
+#endif
 
      for (i=0 ; i < ALPHSZ ; i++) {
           letter=i;
@@ -257,15 +444,29 @@ init__rifchat(void)
      stzcpy(rifchat.descrp,gmdnam("RIFCHAT.MDF"),MNMSIZ);
      register_module(&rifchat);
      gcmb=opnmsg("rifchat.mcv");
+#ifdef GCWINNT
+     gcbb=dfaOpen("rifchat.dat",sizeof(struct gcrec),NULL);
+     xrfbb=dfaOpen("wgsxrf2.dat",sizeof(struct uidxrf),NULL);
+#else
      gcbb=opnbtv("rifchat.dat",sizeof(struct gcrec),NULL);
      xrfbb=opnbtv("bbsxrf.dat",sizeof(struct uidxrf),NULL);
+#endif
      chnusr=(struct chanusr *)alczer(nterms*sizeof(struct chanusr));
+#ifdef GCWINNT
+     dfaSetBlk(gcbb);
+     if (!dfaAcqEQ(&gcrec,DEMOUID,0)) {
+#else
      setbtv(gcbb);
      if (!acqbtv(&gcrec,DEMOUID,0)) {
+#endif
           memset(&gcrec,0,sizeof(struct gcrec));
           strcpy(gcrec.userid,DEMOUID);
           gcrec.flags=DEMODAYS;
+#ifdef GCWINNT
+          dfaInsert(&gcrec);
+#else
           insbtv(&gcrec);
+#endif
      }
      chkreg();
      if (gcrec.flags > DEMODAYS) {
@@ -286,7 +487,11 @@ init__rifchat(void)
           shocst(spr("Rifsters Glo-Telecon %s Reg.",VERSION),VENDOR);
           globalcmd(command);
      }
+#ifdef GCWINNT
+     dfaRstBlk();
+#else
      rstbtv();
+#endif
      reload__rifchat();
      register_textvar("GCHAT_COMMAND",tvcmd);
      register_textvar("GCHAT_INCHAT",tvinch);
@@ -302,6 +507,15 @@ init__rifchat(void)
      }
 }
 
+#ifdef GCWINNT
+/*
+ * Make a user the "other" user.
+ * Original address: 0x0040151A.
+ */
+VOID
+setother(
+INT unum)
+#else
 /*
  * Make a user the "other" user.
  * Original address: 0002:047A.
@@ -309,12 +523,26 @@ init__rifchat(void)
 void
 setother(
 int unum)
+#endif
 {
      othusn=unum;
      othuap=uacoff(unum);
+#ifdef GCWINNT
+     othusp=usroff(unum);
+#else
      othusp=&user[unum];
+#endif
 }
 
+#ifdef GCWINNT
+/*
+ * Send what is in the output buffer to a user who may chat, and clear it.
+ * Original address: 0x00401549.
+ */
+VOID
+sendusr(
+INT unum)
+#else
 /*
  * Send what is in the output buffer to a user who may chat, and clear it.
  * Original address: 0002:04D4.
@@ -322,12 +550,21 @@ int unum)
 void
 sendusr(
 int unum)
+#endif
 {
+#ifdef GCWINNT
+     if (usroff(unum)->usrcls < SUPLON) {
+#else
      if (user[unum].class < SUPLON) {
+#endif
           clrprf();
           return;
      }
+#ifdef GCWINNT
+     if (gen_haskey(chatky,unum,usroff(unum))) {
+#else
      if (gen_haskey(chatky,unum,&user[unum])) {
+#endif
           savothusn=othusn;
           setother(unum);
           injoth();
@@ -337,6 +574,15 @@ int unum)
      clrprf();
 }
 
+#ifdef GCWINNT
+/*
+ * Send what is in the output buffer to a user who may chat, and keep it.
+ * Original address: 0x004015B1.
+ */
+VOID
+sendkeep(
+INT unum)
+#else
 /*
  * Send what is in the output buffer to a user who may chat, and keep it.
  * Original address: 0002:0551.
@@ -344,8 +590,13 @@ int unum)
 void
 sendkeep(
 int unum)
+#endif
 {
+#ifdef GCWINNT
+     if (usroff(unum)->usrcls >= SUPLON && gen_haskey(chatky,unum,usroff(unum))) {
+#else
      if (user[unum].class >= SUPLON && gen_haskey(chatky,unum,&user[unum])) {
+#endif
           savothusn=othusn;
           setother(unum);
           injoth();
@@ -354,6 +605,17 @@ int unum)
      }
 }
 
+#ifdef GCWINNT
+/*
+ * Tell the users on a frequency that the current user enters or leaves.
+ * Returns 1 if anybody was told.
+ * Original address: 0x0040160C.
+ */
+INT
+announce(
+INT chn,                           /* channel of the current user          */
+INT what)                          /* ANCxxxx                              */
+#else
 /*
  * Tell the users on a frequency that the current user enters or leaves.
  * Returns 1 if anybody was told.
@@ -363,21 +625,39 @@ int
 announce(
 int chn,                           /* channel of the current user          */
 int what)                          /* ANCxxxx                              */
+#endif
 {
+#ifdef GCWINNT
+     INT unum;
+     INT told;
+     INT i;
+#else
      int unum;
      int told;
      int i;
+#endif
 
      setmbk(gcmb);
      cuptr=&chnusr[usrnum];
      told=0;
      for (unum=0 ; unum < nterms ; unum++) {
+#ifdef GCWINNT
+          if (usroff(unum)->usrcls > SUPIPG) {
+#else
           if (user[unum].class > SUPIPG) {
+#endif
                for (i=0 ; i < NCHANS ; i++) {
+#ifdef GCWINNT
+                    if (chnusr[unum].freq[i] == cuptr->freq[chn] && cuptr->freq[chn] > 0L
+                     && usrnum != unum
+                     && (!(usroff(usrnum)->flags&INVISB) || chnusr[unum].flags&GCSEEI)
+                     && !(chnusr[unum].flags&GCNOAN) && !(chnusr[unum].flags&GCOFF)) {
+#else
                     if (chnusr[unum].freq[i] == cuptr->freq[chn] && cuptr->freq[chn] > 0L
                      && usrnum != unum
                      && (!(user[usrnum].flags&INVISB) || chnusr[unum].flags&GCSEEI)
                      && !(chnusr[unum].flags&GCNOAN) && !(chnusr[unum].flags&GCOFF)) {
+#endif
                          switch (what) {
                          case ANCEXIT:
                               prfmsg(CHTEXT,usaptr->userid);
@@ -404,6 +684,17 @@ int what)                          /* ANCxxxx                              */
      return(told);
 }
 
+#ifdef GCWINNT
+/*
+ * Tell the users on a frequency that the "other" user goes busy or is back.
+ * Returns 1 if anybody was told.
+ * Original address: 0x004017A2.
+ */
+INT
+annbusy(
+INT chn,                           /* channel of the "other" user          */
+INT busy)                          /* 1=goes busy, 0=is back               */
+#else
 /*
  * Tell the users on a frequency that the "other" user goes busy or is back.
  * Returns 1 if anybody was told.
@@ -413,19 +704,37 @@ int
 annbusy(
 int chn,                           /* channel of the "other" user          */
 int busy)                          /* 1=goes busy, 0=is back               */
+#endif
 {
+#ifdef GCWINNT
+     INT unum;
+     INT told=0;
+     INT i;
+#else
      int unum;
      int told=0;
      int i;
+#endif
 
      setmbk(gcmb);
      for (unum=0 ; unum < nterms ; unum++) {
+#ifdef GCWINNT
+          if (usroff(unum)->usrcls > SUPIPG) {
+#else
           if (user[unum].class > SUPIPG) {
+#endif
                for (i=0 ; i < NCHANS ; i++) {
+#ifdef GCWINNT
+                    if (chnusr[unum].freq[i] == cuptr->freq[chn] && cuptr->freq[chn] > 0L
+                     && othusn != unum
+                     && (!(usroff(othusn)->flags&INVISB) || chnusr[unum].flags&GCSEEI)
+                     && !(chnusr[unum].flags&GCNOAN) && !(chnusr[unum].flags&GCOFF)) {
+#else
                     if (chnusr[unum].freq[i] == cuptr->freq[chn] && cuptr->freq[chn] > 0L
                      && othusn != unum
                      && (!(user[othusn].flags&INVISB) || chnusr[unum].flags&GCSEEI)
                      && !(chnusr[unum].flags&GCNOAN) && !(chnusr[unum].flags&GCOFF)) {
+#endif
                          if (busy) {
                               prfmsg(CHTBSY,othuap->userid);
                          }
@@ -444,20 +753,39 @@ int busy)                          /* 1=goes busy, 0=is back               */
      return(told);
 }
 
+#ifdef GCWINNT
+/*
+ * Announce the users who went busy or came back; runs every two seconds.
+ * Original address: 0x004018C7.
+ */
+VOID
+busychk(VOID)
+#else
 /*
  * Announce the users who went busy or came back; runs every two seconds.
  * Original address: 0002:093F.
  */
 void
 busychk(void)
+#endif
 {
+#ifdef GCWINNT
+     INT i;
+     INT told;
+#else
      int i;
      int told;
+#endif
 
      setmbk(gcmb);
      for (othusn=0 ; othusn < nterms ; othusn++) {
+#ifdef GCWINNT
+          othusp=usroff(othusn);
+          if (othusp->usrcls > SUPIPG) {
+#else
           othusp=&user[othusn];
           if (othusp->class > SUPIPG) {
+#endif
                othuap=uacoff(othusn);
                cuptr=&chnusr[othusn];
                told=0;
@@ -499,6 +827,15 @@ busychk(void)
 #define done()   outprf(usrnum); clrmlt(); rstmbk(); return(1)
 #define notset(chn) name=chnchr(chn); prfmsg(CHNSET,name,name); finish()
 
+#ifdef GCWINNT
+/*
+ * Global command handler: the module's commands, and messages to a channel.
+ * Returns 1 or -1 if the input was for this module, 0 if not.
+ * Original address: 0x004019F2.
+ */
+INT
+command(VOID)
+#else
 /*
  * Global command handler: the module's commands, and messages to a channel.
  * Returns 1 or -1 if the input was for this module, 0 if not.
@@ -506,7 +843,25 @@ busychk(void)
  */
 int
 command(void)
+#endif
 {
+#ifdef GCWINNT
+     INT i;
+     INT cnt;
+     INT unum;
+     INT col;
+     INT nearby;
+     INT num;
+     INT chan2;
+     INT ok;
+     INT total;
+     INT sides;
+     INT name;
+     LONG freq;
+     CHAR *cp;
+     INT master;
+     CHAR userid[UIDSIZ];
+#else
      int i;
      int cnt;
      int unum;
@@ -522,6 +877,7 @@ command(void)
      char *cp;
      int master;
      char userid[UIDSIZ];
+#endif
 
      master=(usrptr->flags&MASTER) ? 1 : 0;
      cuptr=&chnusr[usrnum];
@@ -600,16 +956,29 @@ command(void)
                     prfmsg(ONCHNL,chnchr(chan),spr("%ld",cuptr->freq[chan]));
                     for (i=0 ; i < NCHANS ; i++) {
                          for (othusn=0 ; othusn < nterms ; othusn++) {
+#ifdef GCWINNT
+                              othusp=usroff(othusn);
+#else
                               othusp=&user[othusn];
+#endif
                               if (chnusr[othusn].freq[i] == cuptr->freq[chan] && othusn != usrnum) {
                                    othuap=uacoff(othusn);
                                    if ((!(othusp->flags&INVISB) || hasmkey(INVKEY))
                                     && gen_haskey(chatky,othusn,othusp)) {
+#ifdef GCWINNT
+                                        if (!(usroff(othusn)->flags&NOINJO)
+                                         && !(chnusr[othusn].flags&GCOFF)) {
+#else
                                         if (!(user[othusn].flags&NOINJO)
                                          && !(chnusr[othusn].flags&GCOFF)) {
+#endif
                                              prfmsg(SHWLST,othuap->userid);
                                         }
+#ifdef GCWINNT
+                                        else if (usroff(othusn)->flags&NOINJO) {
+#else
                                         else if (user[othusn].flags&NOINJO) {
+#endif
                                              prfmsg(SHWBSY,othuap->userid);
                                         }
                                         else if (chnusr[othusn].flags&GCOFF) {
@@ -637,11 +1006,20 @@ command(void)
                }
                if (margc >= 3 && (sameas("reset",margv[2]) || sameas("clear",margv[2]))
                 && hasmkey(ALLCHN)) {
+#ifdef GCWINNT
+                    dfaSetBlk(gcbb);
+#else
                     setbtv(gcbb);
+#endif
                     rstrin();
                     stzcpy(userid,margv[3],UIDSIZ);
+#ifdef GCWINNT
+                    dfaSetBlk(xrfbb);
+                    if (dfaAcqGE(&uidxrf,userid,0)) {
+#else
                     setbtv(xrfbb);
                     if (agebtv(&uidxrf,userid,0)) {
+#endif
                          if (sameto(userid,uidxrf.userid) == 1) {
                               strcpy(userid,uidxrf.userid);
                          }
@@ -652,7 +1030,11 @@ command(void)
                     else {
                          memset(userid,0,UIDSIZ);
                     }
+#ifdef GCWINNT
+                    dfaRstBlk();
+#else
                     rstbtv();
+#endif
                     parsin();
                     if (!sameas(EMPTY,userid) && onsysn(userid,1)) {
                          cuptr=&chnusr[othusn];
@@ -661,33 +1043,61 @@ command(void)
                          outprf(usrnum);
                          clrmlt();
                          rstmbk();
+#ifdef GCWINNT
+                         dfaRstBlk();
+#else
                          rstbtv();
+#endif
                          return(1);
                     }
+#ifdef GCWINNT
+                    if (!sameas(EMPTY,userid) && dfaAcqEQ(&nickrec,userid,0)) {
+#else
                     if (!sameas(EMPTY,userid) && acqbtv(&nickrec,userid,0)) {
+#endif
                          memset(nickrec.nick,0,UIDSIZ);
+#ifdef GCWINNT
+                         dfaUpdate(&nickrec);
+#else
                          updbtv(&nickrec);
+#endif
                          prfmsg(NICKCL,userid);
                          outprf(usrnum);
                          clrmlt();
                          rstmbk();
+#ifdef GCWINNT
+                         dfaRstBlk();
+#else
                          rstbtv();
+#endif
                          return(1);
                     }
                     prfmsg(NICKCLE);
                     outprf(usrnum);
                     clrmlt();
                     rstmbk();
+#ifdef GCWINNT
+                    dfaRstBlk();
+#else
                     rstbtv();
+#endif
                     return(1);
                }
                if (margc >= 3) {
                     rstrin();
+#ifdef GCWINNT
+                    dfaSetBlk(accbb);
+#else
                     setbtv(accbb);
+#endif
                     if (master == 0) {
                          memset(userid,0,UIDSIZ);
                          stzcpy(userid,margv[2],UIDSIZ);
+#ifdef GCWINNT
+                         if (!dfaAcqEQ(NULL,strupr(margv[2]),0) && !samein("Sysop",margv[2])) {
+#else
                          if (!acqbtv(NULL,strupr(margv[2]),0) && !samein("Sysop",margv[2])) {
+#endif
                               cuptr=&chnusr[usrnum];
                               stzcpy(cuptr->nick,userid,UIDSIZ);
                               prfmsg(NICKST,userid);
@@ -695,7 +1105,11 @@ command(void)
                               clrmlt();
                               rstmbk();
                               parsin();
+#ifdef GCWINNT
+                              dfaRstBlk();
+#else
                               rstbtv();
+#endif
                               return(1);
                          }
                     }
@@ -709,10 +1123,18 @@ command(void)
                          clrmlt();
                          rstmbk();
                          parsin();
+#ifdef GCWINNT
+                         dfaRstBlk();
+#else
                          rstbtv();
+#endif
                          return(1);
                     }
+#ifdef GCWINNT
+                    dfaRstBlk();
+#else
                     rstbtv();
+#endif
                }
                prfmsg(NICKHL);
                done();
@@ -894,20 +1316,39 @@ command(void)
                          prfmsg(SWPCHN,chnchr(chan),spr("%ld",cuptr->freq[chan]),
                                 chnchr(chan2),spr("%ld",cuptr->freq[chan2]));
                          swapchn(chan,chan2);
+#ifndef GCWINNT
                          finish();
+#endif
                     }
+#ifdef GCWINNT
+                    else {
+                         prfmsg(OUTRNG);
+                    }
+#else
                     prfmsg(OUTRNG);
                     finish();
+#endif
                }
+#ifdef GCWINNT
+               else {
+                    prfmsg(SWHLP);
+               }
+#else
                prfmsg(SWHLP);
+#endif
                finish();
           }
           if (sameas(margv[1],"show") && margc == 2) {
                prfmsg(SHCHDR);
                ok=hasmkey(ALLCHN);
                for (othusn=0 ; othusn < nterms ; othusn++) {
+#ifdef GCWINNT
+                    othusp=usroff(othusn);
+                    if (othusp->usrcls == ACTUSR) {
+#else
                     othusp=&user[othusn];
                     if (othusp->class == ACTUSR) {
+#endif
                          othuap=uacoff(othusn);
                          if ((!(othusp->flags&INVISB) || hasmkey(INVKEY))
                           && gen_haskey(chatky,othusn,othusp)
@@ -1027,8 +1468,13 @@ command(void)
                               if (nearby == 0) {
                               }
                               if (!(usrptr->flags&NOINJO)) {
+#ifdef GCWINNT
+                                   if (!(usroff(othusn)->flags&NOINJO)
+                                    && (!(cuptr->flags&GCECHO) || othusn != usrnum)) {
+#else
                                    if (!(user[othusn].flags&NOINJO)
                                     && (!(cuptr->flags&GCECHO) || othusn != usrnum)) {
+#endif
                                         rstrin();
                                         clrprf();
                                         if (othusn == usrnum && cuptr->flags&GCSENT) {
@@ -1078,16 +1524,29 @@ command(void)
                     prfmsg(ONCHNL,chnchr(chan),spr("%ld",cuptr->freq[chan]));
                     for (i=0 ; i < NCHANS ; i++) {
                          for (othusn=0 ; othusn < nterms ; othusn++) {
+#ifdef GCWINNT
+                              othusp=usroff(othusn);
+#else
                               othusp=&user[othusn];
+#endif
                               if (chnusr[othusn].freq[i] == cuptr->freq[chan] && othusn != usrnum) {
                                    othuap=uacoff(othusn);
                                    if ((!(othusp->flags&INVISB) || hasmkey(INVKEY))
                                     && gen_haskey(chatky,othusn,othusp)) {
+#ifdef GCWINNT
+                                        if (!(usroff(othusn)->flags&NOINJO)
+                                         && !(chnusr[othusn].flags&GCOFF)) {
+#else
                                         if (!(user[othusn].flags&NOINJO)
                                          && !(chnusr[othusn].flags&GCOFF)) {
+#endif
                                              prfmsg(SHWLST,othuap->userid);
                                         }
+#ifdef GCWINNT
+                                        else if (usroff(othusn)->flags&NOINJO) {
+#else
                                         else if (user[othusn].flags&NOINJO) {
+#endif
                                              prfmsg(SHWBSY,othuap->userid);
                                         }
                                         else if (chnusr[othusn].flags&GCOFF) {
@@ -1099,11 +1558,21 @@ command(void)
                     }
                     prfmsg(SHWLST,"You");
                     prf("\r");
+#ifndef GCWINNT
                     finish();
+#endif
                }
                else {
+#ifdef GCWINNT
+                    name=chnchr(chan);
+                    prfmsg(CHNSET,name,name);
+#else
                     notset(chan);
+#endif
                }
+#ifdef GCWINNT
+               finish();
+#endif
           }
           if (sameas(margv[0],inccmd)) {
                if (sameas(margv[1],"/GO")) {
@@ -1135,8 +1604,13 @@ command(void)
                               if (nearby == 0) {
                               }
                               if (!(usrptr->flags&NOINJO)) {
+#ifdef GCWINNT
+                                   if (!(usroff(othusn)->flags&NOINJO)
+                                    && (!(cuptr->flags&GCECHO) || othusn != usrnum)) {
+#else
                                    if (!(user[othusn].flags&NOINJO)
                                     && (!(cuptr->flags&GCECHO) || othusn != usrnum)) {
+#endif
                                         rstrin();
                                         clrprf();
                                         if (othusn == usrnum && cuptr->flags&GCSENT) {
@@ -1172,6 +1646,16 @@ command(void)
      return(0);
 }
 
+#ifdef GCWINNT
+/*
+ * Exchange the frequencies of two channels of the current user.
+ * Original address: 0x0040401F.
+ */
+VOID
+swapchn(
+INT chn1,
+INT chn2)
+#else
 /*
  * Exchange the frequencies of two channels of the current user.
  * Original address: 0002:2ED1.
@@ -1180,29 +1664,56 @@ void
 swapchn(
 int chn1,
 int chn2)
+#endif
 {
+#ifdef GCWINNT
+     LONG freq;
+#else
      long freq;
+#endif
 
      freq=cuptr->freq[chn2];
      cuptr->freq[chn2]=cuptr->freq[chn1];
      cuptr->freq[chn1]=freq;
 }
 
+#ifdef GCWINNT
+/*
+ * Log a user on: load the record, or make one, and announce the user.
+ * Original address: 0x00404052.
+ */
+INT
+gclogon(VOID)
+#else
 /*
  * Log a user on: load the record, or make one, and announce the user.
  * Original address: 0002:2F3B.
  */
 int
 gclogon(void)
+#endif
 {
+#ifdef GCWINNT
+     INT i;
+     INT told;
+#else
      int i;
      int told;
+#endif
 
+#ifdef GCWINNT
+     dfaSetBlk(gcbb);
+#else
      setbtv(gcbb);
+#endif
      setmbk(gcmb);
      cuptr=&chnusr[usrnum];
      told=0;
+#ifdef GCWINNT
+     if (!dfaAcqEQ(&gcrec,usaptr->userid,0)) {
+#else
      if (!acqbtv(&gcrec,usaptr->userid,0)) {
+#endif
           memset(&gcrec,0,sizeof(struct gcrec));
           strcpy(gcrec.userid,usaptr->userid);
           gcrec.freqs[0]=deffrq0;
@@ -1223,7 +1734,11 @@ gclogon(void)
                gcrec.flags|=GCNOAN;
           }
           memset(gcrec.nick,0,UIDSIZ);
+#ifdef GCWINNT
+          dfaInsert(&gcrec);
+#else
           insbtv(&gcrec);
+#endif
      }
      cuptr->curchn=gcrec.curchn;
      cuptr->flags=gcrec.flags;
@@ -1257,28 +1772,59 @@ gclogon(void)
      return(0);
 }
 
+#ifdef GCWINNT
+/*
+ * Close the files when the system shuts down.
+ * Original address: 0x0040425D.
+ */
+VOID
+gcfinish(VOID)
+#else
 /*
  * Close the files when the system shuts down.
  * Original address: 0002:31D5.
  */
 void
 gcfinish(void)
+#endif
 {
      clsmsg(gcmb);
+#ifdef GCWINNT
+     dfaClose(gcbb);
+#else
      clsbtv(gcbb);
+#endif
 }
 
+#ifdef GCWINNT
+/*
+ * Announce that a user leaves, and save the user's record.
+ * Original address: 0x00404276.
+ */
+VOID
+gchangup(VOID)
+#else
 /*
  * Announce that a user leaves, and save the user's record.
  * Original address: 0002:3201.
  */
 void
 gchangup(void)
+#endif
 {
+#ifdef GCWINNT
+     INT i;
+     INT told;
+#else
      int i;
      int told;
+#endif
 
+#ifdef GCWINNT
+     dfaSetBlk(gcbb);
+#else
      setbtv(gcbb);
+#endif
      cuptr=&chnusr[usrnum];
      told=0;
      memset(&gcrec,0,sizeof(struct gcrec));
@@ -1299,31 +1845,67 @@ gchangup(void)
      gcrec.flags=cuptr->flags;
      gcrec.curchn=cuptr->curchn;
      strcpy(gcrec.nick,cuptr->nick);
+#ifdef GCWINNT
+     if (dfaAcqEQ(NULL,usaptr->userid,0)) {
+          dfaUpdate(&gcrec);
+#else
      if (acqbtv(NULL,usaptr->userid,0)) {
           updbtv(&gcrec);
+#endif
      }
 }
 
+#ifdef GCWINNT
+/*
+ * Count down the demo days at midnight.
+ * Original address: 0x00404388.
+ */
+VOID
+gcmidnt(VOID)
+#else
 /*
  * Count down the demo days at midnight.
  * Original address: 0002:337A.
  */
 void
 gcmidnt(void)
+#endif
 {
+#ifdef GCWINNT
+     dfaSetBlk(gcbb);
+     if (!dfaAcqEQ(&gcrec,DEMOUID,0)) {
+#else
      setbtv(gcbb);
      if (!acqbtv(&gcrec,DEMOUID,0)) {
+#endif
           memset(&gcrec,0,sizeof(struct gcrec));
           strcpy(gcrec.userid,DEMOUID);
           gcrec.flags=SHORTDEM;
+#ifdef GCWINNT
+          dfaInsert(&gcrec);
+#else
           insbtv(&gcrec);
+#endif
      }
      else {
           gcrec.flags=gcrec.flags-1;
+#ifdef GCWINNT
+          dfaUpdate(&gcrec);
+#else
           updbtv(&gcrec);
+#endif
      }
 }
 
+#ifdef GCWINNT
+/*
+ * Delete the record of a deleted account.
+ * Original address: 0x004043FF.
+ */
+VOID
+gcdelact(
+CHAR *userid)
+#else
 /*
  * Delete the record of a deleted account.
  * Original address: 0002:33F5.
@@ -1331,24 +1913,47 @@ gcmidnt(void)
 void
 gcdelact(
 char *userid)
+#endif
 {
+#ifdef GCWINNT
+     dfaSetBlk(gcbb);
+     if (dfaAcqEQ(NULL,userid,0)) {
+          dfaDelete();
+#else
      setbtv(gcbb);
      if (acqbtv(NULL,userid,0)) {
           delbtv();
+#endif
      }
 }
 
+#ifdef GCWINNT
+/*
+ * Compare the activation code with that of this system.
+ * Original address: 0x0040442D.
+ */
+VOID
+chkreg(VOID)
+#else
 /*
  * Compare the activation code with that of this system.
  * Original address: 0002:3436.
  */
 void
 chkreg(void)
+#endif
 {
+#ifdef GCWINNT
+     INT i;
+     CHAR code[CODSIZ+2];
+     CHAR regno[CODSIZ+2];
+     CHAR *cp=code;
+#else
      int i;
      char code[CODSIZ+2];
      char regno[CODSIZ+2];
      char *cp=code;
+#endif
 
      actok=0;
      actcode=strupr(stgopt(ACTCOD));
@@ -1363,6 +1968,18 @@ chkreg(void)
      actreq=1;
 }
 
+#ifdef GCWINNT
+/*
+ * Send a message to everybody else on the current channel's frequency.
+ * Original address: 0x004044C6.
+ */
+VOID
+toothers(
+INT msgnum,
+CHAR *insert1,
+CHAR *insert2,
+CHAR *insert3)
+#else
 /*
  * Send a message to everybody else on the current channel's frequency.
  * Original address: 0002:34E9.
@@ -1373,9 +1990,15 @@ int msgnum,
 char *insert1,
 char *insert2,
 char *insert3)
+#endif
 {
+#ifdef GCWINNT
+     INT i;
+     INT unum;
+#else
      int i;
      int unum;
+#endif
 
      setmbk(gcmb);
      cuptr=&chnusr[usrnum];
@@ -1396,6 +2019,15 @@ char *insert3)
      rstmbk();
 }
 
+#ifdef GCWINNT
+/*
+ * Send a text to everybody on the current channel's frequency.
+ * Original address: 0x004045C1.
+ */
+VOID
+texttoall(
+CHAR *text)
+#else
 /*
  * Send a text to everybody on the current channel's frequency.
  * Original address: 0002:3658.
@@ -1403,9 +2035,15 @@ char *insert3)
 void
 texttoall(
 char *text)
+#endif
 {
+#ifdef GCWINNT
+     INT i;
+     INT unum;
+#else
      int i;
      int unum;
+#endif
 
      setmbk(gcmb);
      cuptr=&chnusr[usrnum];
@@ -1424,6 +2062,19 @@ char *text)
      rstmbk();
 }
 
+#ifdef GCWINNT
+/*
+ * Send a message to one user, on every channel with the current frequency.
+ * Original address: 0x00404698.
+ */
+VOID
+toone(
+INT unum,
+INT msgnum,
+CHAR *insert1,
+CHAR *insert2,
+CHAR *insert3)
+#else
 /*
  * Send a message to one user, on every channel with the current frequency.
  * Original address: 0002:3795.
@@ -1435,8 +2086,13 @@ int msgnum,
 char *insert1,
 char *insert2,
 char *insert3)
+#endif
 {
+#ifdef GCWINNT
+     INT i;
+#else
      int i;
+#endif
 
      setmbk(gcmb);
      cuptr=&chnusr[usrnum];
@@ -1454,6 +2110,20 @@ char *insert3)
      rstmbk();
 }
 
+#ifdef GCWINNT
+/*
+ * Send a message about a secret action to one user.
+ * Original address: 0x0040476D.
+ */
+VOID
+tosecret(
+INT sender,                        /* 1=to the user who did the action     */
+INT unum,
+INT msgnum,
+CHAR *insert1,
+CHAR *insert2,
+CHAR *insert3)
+#else
 /*
  * Send a message about a secret action to one user.
  * Original address: 0002:38B0.
@@ -1466,8 +2136,13 @@ int msgnum,
 char *insert1,
 char *insert2,
 char *insert3)
+#endif
 {
+#ifdef GCWINNT
+     INT i;
+#else
      int i;
+#endif
 
      setmbk(gcmb);
      cuptr=&chnusr[usrnum];
@@ -1490,6 +2165,15 @@ char *insert3)
      rstmbk();
 }
 
+#ifdef GCWINNT
+/*
+ * Send the start of an action to one user.
+ * Original address: 0x00404868.
+ */
+VOID
+begone(
+INT unum)
+#else
 /*
  * Send the start of an action to one user.
  * Original address: 0002:39F1.
@@ -1497,6 +2181,7 @@ char *insert3)
 void
 begone(
 int unum)
+#endif
 {
      setmbk(gcmb);
      cuptr=&chnusr[usrnum];
@@ -1507,15 +2192,29 @@ int unum)
      rstmbk();
 }
 
+#ifdef GCWINNT
+/*
+ * Send the start of an action to everybody on the frequency.
+ * Original address: 0x004048B8.
+ */
+VOID
+begall(VOID)
+#else
 /*
  * Send the start of an action to everybody on the frequency.
  * Original address: 0002:3A57.
  */
 void
 begall(void)
+#endif
 {
+#ifdef GCWINNT
+     INT i;
+     INT unum;
+#else
      int i;
      int unum;
+#endif
 
      setmbk(gcmb);
      cuptr=&chnusr[usrnum];
@@ -1531,6 +2230,20 @@ begall(void)
      rstmbk();
 }
 
+#ifdef GCWINNT
+/*
+ * Send a message to everybody on the frequency but two users: the current
+ * one and another.
+ * Original address: 0x00404942.
+ */
+VOID
+torest(
+INT notunum,
+INT msgnum,
+CHAR *insert1,
+CHAR *insert2,
+CHAR *insert3)
+#else
 /*
  * Send a message to everybody on the frequency but two users: the current
  * one and another.
@@ -1543,9 +2256,15 @@ int msgnum,
 char *insert1,
 char *insert2,
 char *insert3)
+#endif
 {
+#ifdef GCWINNT
+     INT i;
+     INT unum;
+#else
      int i;
      int unum;
+#endif
 
      setmbk(gcmb);
      cuptr=&chnusr[usrnum];
@@ -1566,6 +2285,15 @@ char *insert3)
      rstmbk();
 }
 
+#ifdef GCWINNT
+/*
+ * Send the output buffer to the same users as torest().  Never called.
+ * Original address: 0x00404A53.
+ */
+VOID
+begrest(
+INT notunum)
+#else
 /*
  * Send the output buffer to the same users as torest().  Never called.
  * Original address: 0002:3CA8.
@@ -1573,9 +2301,15 @@ char *insert3)
 void
 begrest(
 int notunum)
+#endif
 {
+#ifdef GCWINNT
+     INT i;
+     INT unum;
+#else
      int i;
      int unum;
+#endif
 
      setmbk(gcmb);
      for (i=0 ; i < NCHANS ; i++) {
@@ -1590,6 +2324,15 @@ int notunum)
      rstmbk();
 }
 
+#ifdef GCWINNT
+/*
+ * Handle an action word, a directed message or "ga".
+ * Returns 1 if the input was one of them, 0 if it is an ordinary message.
+ * Original address: 0x00404AE7.
+ */
+INT
+doaction(VOID)
+#else
 /*
  * Handle an action word, a directed message or "ga".
  * Returns 1 if the input was one of them, 0 if it is an ordinary message.
@@ -1597,9 +2340,15 @@ int notunum)
  */
 int
 doaction(void)
+#endif
 {
+#ifdef GCWINNT
+     CHAR *cp;
+     INT rc;
+#else
      char *cp;
      int rc;
+#endif
 
      if (sameto(dircmd,margv[wordno]) == 1) {
           if (margc > 2) {
@@ -1641,12 +2390,21 @@ doaction(void)
      return(0);
 }
 
+#ifdef GCWINNT
+/*
+ * Do an action that is not directed at anybody.
+ * Original address: 0x00404C53.
+ */
+INT
+simple(VOID)
+#else
 /*
  * Do an action that is not directed at anybody.
  * Original address: 0002:3F3C.
  */
 int
 simple(void)
+#endif
 {
      if (margc > wordno+1) {
           return(0);
@@ -1665,15 +2423,29 @@ simple(void)
      return(1);
 }
 
+#ifdef GCWINNT
+/*
+ * Do an action that is directed at a user, or at everybody.
+ * Original address: 0x00404D23.
+ */
+INT
+directed(VOID)
+#else
 /*
  * Do an action that is directed at a user, or at everybody.
  * Original address: 0002:4002.
  */
 int
 directed(void)
+#endif
 {
+#ifdef GCWINNT
+     INT secret;
+     INT found;
+#else
      int secret;
      int found;
+#endif
 
      secret=0;
      if (margc == wordno+1) {
@@ -1705,7 +2477,11 @@ directed(void)
      else if (found != 1) {
           prfmsg(AMBIG,margv[wordno+1],actword);
      }
+#ifdef GCWINNT
+     else if ((!(usroff(othusn)->flags&INVISB) || hasmkey(INVKEY)) && gen_haskey(chatky,othusn,othusp)) {
+#else
      else if ((!(user[othusn].flags&INVISB) || hasmkey(INVKEY)) && gen_haskey(chatky,othusn,othusp)) {
+#endif
           if (secret) {
                prfmsg(SACBEG);
                begone(othusn);
@@ -1728,14 +2504,27 @@ directed(void)
      return(1);
 }
 
+#ifdef GCWINNT
+/*
+ * Do an action that may be directed at somebody or not.
+ * Original address: 0x00405020.
+ */
+INT
+either(VOID)
+#else
 /*
  * Do an action that may be directed at somebody or not.
  * Original address: 0002:433B.
  */
 int
 either(void)
+#endif
 {
+#ifdef GCWINNT
+     INT rc;
+#else
      int rc;
+#endif
 
      if (margc == wordno+1) {
           rc=simple();
@@ -1746,14 +2535,27 @@ either(void)
      return(rc);
 }
 
+#ifdef GCWINNT
+/*
+ * Do an action that comes with words of the user's own.
+ * Original address: 0x00405041.
+ */
+VOID
+typed(VOID)
+#else
 /*
  * Do an action that comes with words of the user's own.
  * Original address: 0002:4367.
  */
 void
 typed(void)
+#endif
 {
+#ifdef GCWINNT
+     CHAR text[TXTSIZ];
+#else
      char text[TXTSIZ];
+#endif
 
      if (margc == wordno+1) {
           prfmsg(SACBEG);
@@ -1774,6 +2576,15 @@ typed(void)
      }
 }
 
+#ifdef GCWINNT
+/*
+ * Get "her" or "his" for a user.
+ * Original address: 0x0040513B.
+ */
+CHAR *
+hisher(
+INT unum)
+#else
 /*
  * Get "her" or "his" for a user.
  * Original address: 0002:4450.
@@ -1781,16 +2592,26 @@ typed(void)
 char *
 hisher(
 int unum)
+#endif
 {
      return(uacoff(unum)->sex == 'F' ? "her" : "his");
 }
 
+#ifdef GCWINNT
+/*
+ * Handle "ga".
+ * Original address: 0x0040515E.
+ */
+VOID
+goahead(VOID)
+#else
 /*
  * Handle "ga".
  * Original address: 0002:4481.
  */
 void
 goahead(void)
+#endif
 {
      rstrin();
      toothers(GACMSG,usaptr->userid,margv[wordno+1],NULL);
@@ -1798,14 +2619,27 @@ goahead(void)
      clrprf();
 }
 
+#ifdef GCWINNT
+/*
+ * Check whether the current user may use the action word found.
+ * Original address: 0x004051BA.
+ */
+INT
+mayuse(VOID)
+#else
 /*
  * Check whether the current user may use the action word found.
  * Original address: 0002:450B.
  */
 int
 mayuse(void)
+#endif
 {
+#ifdef GCWINNT
+     CHAR *owner;
+#else
      char *owner;
+#endif
 
      if (*(owner=rawmsg(actptr->msgno+5)) != '\0' && !sameas(usaptr->userid,owner)) {
           return(0);
@@ -1813,19 +2647,37 @@ mayuse(void)
      return(1);
 }
 
+#ifdef GCWINNT
+/*
+ * Load the action words of the message file.
+ * Original address: 0x004051F5.
+ */
+VOID
+loadacts(VOID)
+#else
 /*
  * Load the action words of the message file.
  * Original address: 0002:4566.
  */
 void
 loadacts(void)
+#endif
 {
+#ifdef GCWINNT
+     CHAR *word;
+     INT msgnum;
+     INT i;
+     INT len;
+     INT size;
+     CHAR type;
+#else
      char *word;
      int msgnum;
      int i;
      int len;
      int size;
      char type;
+#endif
 
      nactions=numopt(NACTNS,1,1000);
      actions=(struct action *)alcmem(size=(nactions+1)*sizeof(struct action));
@@ -1848,23 +2700,47 @@ loadacts(void)
      }
 }
 
+#ifdef GCWINNT
+/*
+ * Find an action word by binary search.
+ * Original address: 0x0040530B.
+ */
+#else
 /*
  * Find an action word by binary search.
  * Original address: 0002:46AF.
  */
+#endif
 struct action *
+#ifdef GCWINNT
+findact(
+CHAR *word)
+#else
 findact(
 char *word)
+#endif
 {
+#ifdef GCWINNT
+     INT cmp;
+#else
      int cmp;
+#endif
      struct action *low;
      struct action *mid;
      struct action *high;
 
      low=actions;
+#ifdef GCWINNT
+     high=actions+nactions-1;
+#else
      high=&actions[nactions-1];
+#endif
      while (low <= high) {
+#ifdef GCWINNT
+          mid=low+(INT)(high-low)/2;
+#else
           mid=low+(int)(high-low)/2;
+#endif
           if ((cmp=strcmp(word,mid->word)) < 0) {
                if (mid == low) {
                     break;
@@ -1884,6 +2760,17 @@ char *word)
      return(NULL);
 }
 
+#ifdef GCWINNT
+/*
+ * Find the users on the frequency whose user-id starts with a name.
+ * Returns how many; if one, that is the "other" user afterwards.
+ * Original address: 0x00405389.
+ */
+INT
+findusr(
+CHAR *name,
+INT exact)                         /* 1=the full user-id is enough         */
+#else
 /*
  * Find the users on the frequency whose user-id starts with a name.
  * Returns how many; if one, that is the "other" user afterwards.
@@ -1893,17 +2780,29 @@ int
 findusr(
 char *name,
 int exact)                         /* 1=the full user-id is enough         */
+#endif
 {
+#ifdef GCWINNT
+     INT nfound;
+     INT last;
+     INT i;
+     INT tuned;
+#else
      int nfound;
      int last;
      int i;
      int tuned;
+#endif
 
      nfound=0;
      tuned=0;
      for (othusn=0 ; othusn < nterms ; othusn++) {
           othuap=uacoff(othusn);
+#ifdef GCWINNT
+          othusp=usroff(othusn);
+#else
           othusp=&user[othusn];
+#endif
           for (i=0 ; i < NCHANS ; i++) {
                if (chnusr[othusn].freq[i] == cuptr->freq[chan]) {
                     if (sameto(name,othuap->userid)) {
@@ -1922,98 +2821,183 @@ int exact)                         /* 1=the full user-id is enough         */
      }
      if (nfound == 1) {
           othusn=last;
+#ifdef GCWINNT
+          othusp=usroff(othusn);
+#else
           othusp=&user[othusn];
+#endif
           othuap=uacoff(othusn);
      }
      return(nfound);
 }
 
+#ifdef GCWINNT
+/*
+ * Text variable GCHAT_COMMAND: the module's command.
+ * Original address: 0x00405496.
+ */
+CHAR *
+tvcmd(VOID)
+#else
 /*
  * Text variable GCHAT_COMMAND: the module's command.
  * Original address: 0002:4930.
  */
 char *
 tvcmd(void)
+#endif
 {
      return(invstr);
 }
 
+#ifdef GCWINNT
+/*
+ * Text variable GCHAT_INCHAT: the command for BBS commands in inchat mode.
+ * Original address: 0x0040549C.
+ */
+CHAR *
+tvinch(VOID)
+#else
 /*
  * Text variable GCHAT_INCHAT: the command for BBS commands in inchat mode.
  * Original address: 0002:4941.
  */
 char *
 tvinch(void)
+#endif
 {
      return(inccmd);
 }
 
+#ifdef GCWINNT
+/*
+ * Text variable GCHAT_SUPERCMD: the command for the current channel.
+ * Original address: 0x004054A2.
+ */
+CHAR *
+tvsuper(VOID)
+#else
 /*
  * Text variable GCHAT_SUPERCMD: the command for the current channel.
  * Original address: 0002:4952.
  */
 char *
 tvsuper(void)
+#endif
 {
      return(sprcmd);
 }
 
+#ifdef GCWINNT
+/*
+ * Text variable GCHAT_POWCMD0: the command for channel 0.
+ * Original address: 0x004054A8.
+ */
+CHAR *
+tvpow0(VOID)
+#else
 /*
  * Text variable GCHAT_POWCMD0: the command for channel 0.
  * Original address: 0002:4963.
  */
 char *
 tvpow0(void)
+#endif
 {
      return(pwcmd0);
 }
 
+#ifdef GCWINNT
+/*
+ * Text variable GCHAT_POWCMD1: the command for channel 1.
+ * Original address: 0x004054AE.
+ */
+CHAR *
+tvpow1(VOID)
+#else
 /*
  * Text variable GCHAT_POWCMD1: the command for channel 1.
  * Original address: 0002:4974.
  */
 char *
 tvpow1(void)
+#endif
 {
      return(pwcmd1);
 }
 
+#ifdef GCWINNT
+/*
+ * Text variable GCHAT_POWCMD2: the command for channel 2.
+ * Original address: 0x004054B4.
+ */
+CHAR *
+tvpow2(VOID)
+#else
 /*
  * Text variable GCHAT_POWCMD2: the command for channel 2.
  * Original address: 0002:4985.
  */
 char *
 tvpow2(void)
+#endif
 {
      return(pwcmd2);
 }
 
+#ifdef GCWINNT
+/*
+ * Text variable GCHAT_MAXPUBF: the highest public frequency.
+ * Original address: 0x004054BA.
+ */
+CHAR *
+tvmaxpub(VOID)
+#else
 /*
  * Text variable GCHAT_MAXPUBF: the highest public frequency.
  * Original address: 0002:4996.
  */
 char *
 tvmaxpub(void)
+#endif
 {
      return(l2as(maxpub));
 }
 
+#ifdef GCWINNT
+/*
+ * Text variable GCHAT_DIRECT: the start of a directed message.
+ * Original address: 0x004054C7.
+ */
+CHAR *
+tvdirect(VOID)
+#else
 /*
  * Text variable GCHAT_DIRECT: the start of a directed message.
  * Original address: 0002:49B2.
  */
 char *
 tvdirect(void)
+#endif
 {
      return(dircmd);
 }
 
+#ifdef GCWINNT
+/*
+ * Load the options of the message file; also called when it was changed.
+ * Original address: 0x004054CD.
+ */
+VOID EXPORT
+reload__rifchat(VOID)
+#else
 /*
  * Load the options of the message file; also called when it was changed.
  * Original address: 0002:49C3.
  */
 void EXPORT
 reload__rifchat(void)
+#endif
 {
      setmbk(gcmb);
      stzcpy(invstr,rawmsg(INVSTR),5);
@@ -2050,6 +3034,15 @@ reload__rifchat(void)
      rstmbk();
 }
 
+#ifdef GCWINNT
+/*
+ * Send a directed message, visible to everybody on the frequency.
+ * The user-id may have spaces: take words until one user is left.
+ * Original address: 0x004056F7.
+ */
+VOID
+dirmsg(VOID)
+#else
 /*
  * Send a directed message, visible to everybody on the frequency.
  * The user-id may have spaces: take words until one user is left.
@@ -2057,7 +3050,17 @@ reload__rifchat(void)
  */
 void
 dirmsg(void)
+#endif
 {
+#ifdef GCWINNT
+     INT nfound;
+     INT nwords;
+     INT first;
+     INT complete;
+     CHAR text[TXTSIZ];
+     CHAR userid[NAMSIZ];
+     CHAR longer[NAMSIZ];
+#else
      int nfound;
      int nwords;
      int first;
@@ -2065,6 +3068,7 @@ dirmsg(void)
      char text[TXTSIZ];
      char userid[NAMSIZ];
      char longer[NAMSIZ];
+#endif
 
      complete=0;
      memset(userid,0,NAMSIZ-1);

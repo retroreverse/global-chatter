@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prepare  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
-SRC, OBJ, OUT = ROOT / 'src', ROOT / 'obj', ROOT / 'out'
+SRC, OBJ, OUT = ROOT.parent / 'src', ROOT / 'obj', ROOT / 'out'
 INC = ROOT / 'vendor/inc'              # Worldgroup 3.12 headers, as Galacticomm issued them
 PREFIX = ROOT / '.wine'
 DEDOS = Path.home().joinpath('agent/dedos')

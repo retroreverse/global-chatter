@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import prepare
 
-SRC, OBJ, OUT, REF = HERE / 'SRC', HERE / 'obj', HERE / 'out', HERE / 'ref'
+SRC, OBJ, OUT, REF = HERE.parent / 'src', HERE / 'obj', HERE / 'out', HERE / 'ref'
 KIT = Path.home().joinpath('agent/dedos/research/wg200-patches')
 MOUNTS = {
     'b': KIT / 'toolchain/BC45',        # Borland C++ 4.52: BCC, TLINK 7.00
@@ -52,6 +52,7 @@ def main():
     check_inputs()
     for d in (OBJ, OUT, REF): shutil.rmtree(d, ignore_errors=True)
     OBJ.mkdir(); OUT.mkdir(); prepare.extract()
+    shutil.copyfile(HERE / 'SRC/RIFCHAT.DEF', OBJ / 'RIFCHAT.DEF')
     for p in SRC.iterdir(): shutil.copyfile(p, OBJ / p.name)
     (OBJ / 'RIFCHATM.H').write_bytes(prepare.message_header((REF / 'RIFCHAT.MSG').read_bytes()))
     # The SDK's own options; only its -n directory is replaced and its -g1 limit on warnings lifted.
