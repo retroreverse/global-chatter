@@ -28,14 +28,13 @@ python3 build.py --target utils  # support utilities only
 
 Original per-target handoff and recovery notes are preserved in `dos/`, `nt/`, `utils/`, or `docs/`.
 
-## Known Original Bugs & DOS/NT Divergences (For Future Light-Patch Pass)
+## Historical Bugs & DOS/NT Notes
 
-> Kept verbatim in this repository to preserve byte-exactness (`cmp -s` exit 0). Planned for cleanup in a future light-patch branch.
+> Original quirks are preserved on the `byte-exact` tag; all applied fixes are listed under **Release Notes** below.
 
 - **Preserved original bugs / `(sic)` quirks:**
   - `RIFCHAT.C`: /* (sic) stored, never used */
   - `RIFCHAT.C`: /* (sic) stored, never used */
-
 
 ## Release Notes (Patched / Dual-Platform)
 
