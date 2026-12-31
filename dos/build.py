@@ -13,7 +13,7 @@ sys.path.insert(0, str(HERE))
 import prepare
 
 SRC, OBJ, OUT, REF = HERE.parent / 'src', HERE / 'obj', HERE / 'out', HERE / 'ref'
-KIT = Path.home().joinpath('agent/dedos/research/wg200-patches')
+KIT = Path(os.environ.get('RETRO_WORKSPACE', '.')) / 'research/wg200-patches'
 MOUNTS = {
     'b': KIT / 'toolchain/BC45',        # Borland C++ 4.52: BCC, TLINK 7.00
     'p': KIT / 'toolchain/PHAR312',     # Phar Lap 286|DOS-Extender SDK 3.12

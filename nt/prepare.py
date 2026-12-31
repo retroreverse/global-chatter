@@ -2,12 +2,13 @@
 
 CHAT.Z inside the archive is an InstallShield 3 file; is3x.py of research/nt-gsbl unpacks it.
 """
+import os
 import hashlib, io, re, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REF = HERE / 'ref'
-IS3X = Path.home().joinpath('agent/dedos') / 'research/nt-gsbl/tools/is3/is3x.py'
+IS3X = Path(os.environ.get('RETRO_WORKSPACE', '.')) / 'research/nt-gsbl/tools/is3/is3x.py'
 ARCHIVE = Path.home().joinpath('Claude/ibw/bbs/software/MAJORBBS-WORLDGROUP/2 Modules/'
                'Chat & Teleconference/Global Chatter/Global Chatter - RIFCHAT 2.90 NT.zip')
 ARCHIVE_SHA = '0aad590be6bfda593290aabe8bcbe67f1292557e6abc0af1def8537db3f26d01'
