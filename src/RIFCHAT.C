@@ -301,7 +301,6 @@ struct action *actptr;             /* action word found                    */
 /*
  * Get the next character of the activation code.
  * Returns the index in codchr[].
- * Original address: 0x0040115C.
  */
 SHORT
 codidx(
@@ -311,7 +310,6 @@ SHORT acc)                         /* accumulator so far                   */
 /*
  * Get the next character of the activation code.
  * Returns the index in codchr[].
- * Original address: 0002:0000.
  */
 int
 codidx(
@@ -390,7 +388,6 @@ extern char codchr[];
  * Initialize the module.
  * Open the message and data files, count the demo days, check the activation
  * code and register the global command, text variables and busy check.
- * Original address: 0x0040120B.
  */
 VOID EXPORT
 init__rifchat(VOID)
@@ -402,7 +399,6 @@ int command(void);
  * Initialize the module.
  * Open the message and data files, count the demo days, check the activation
  * code and register the global command, text variables and busy check.
- * Original address: 0002:010A.
  */
 void EXPORT
 init__rifchat(void)
@@ -510,7 +506,6 @@ init__rifchat(void)
 #ifdef GCWINNT
 /*
  * Make a user the "other" user.
- * Original address: 0x0040151A.
  */
 VOID
 setother(
@@ -518,7 +513,6 @@ INT unum)
 #else
 /*
  * Make a user the "other" user.
- * Original address: 0002:047A.
  */
 void
 setother(
@@ -537,7 +531,6 @@ int unum)
 #ifdef GCWINNT
 /*
  * Send what is in the output buffer to a user who may chat, and clear it.
- * Original address: 0x00401549.
  */
 VOID
 sendusr(
@@ -545,7 +538,6 @@ INT unum)
 #else
 /*
  * Send what is in the output buffer to a user who may chat, and clear it.
- * Original address: 0002:04D4.
  */
 void
 sendusr(
@@ -577,7 +569,6 @@ int unum)
 #ifdef GCWINNT
 /*
  * Send what is in the output buffer to a user who may chat, and keep it.
- * Original address: 0x004015B1.
  */
 VOID
 sendkeep(
@@ -585,7 +576,6 @@ INT unum)
 #else
 /*
  * Send what is in the output buffer to a user who may chat, and keep it.
- * Original address: 0002:0551.
  */
 void
 sendkeep(
@@ -609,7 +599,6 @@ int unum)
 /*
  * Tell the users on a frequency that the current user enters or leaves.
  * Returns 1 if anybody was told.
- * Original address: 0x0040160C.
  */
 INT
 announce(
@@ -619,7 +608,6 @@ INT what)                          /* ANCxxxx                              */
 /*
  * Tell the users on a frequency that the current user enters or leaves.
  * Returns 1 if anybody was told.
- * Original address: 0002:05C9.
  */
 int
 announce(
@@ -688,7 +676,6 @@ int what)                          /* ANCxxxx                              */
 /*
  * Tell the users on a frequency that the "other" user goes busy or is back.
  * Returns 1 if anybody was told.
- * Original address: 0x004017A2.
  */
 INT
 annbusy(
@@ -698,7 +685,6 @@ INT busy)                          /* 1=goes busy, 0=is back               */
 /*
  * Tell the users on a frequency that the "other" user goes busy or is back.
  * Returns 1 if anybody was told.
- * Original address: 0002:07CF.
  */
 int
 annbusy(
@@ -756,14 +742,12 @@ int busy)                          /* 1=goes busy, 0=is back               */
 #ifdef GCWINNT
 /*
  * Announce the users who went busy or came back; runs every two seconds.
- * Original address: 0x004018C7.
  */
 VOID
 busychk(VOID)
 #else
 /*
  * Announce the users who went busy or came back; runs every two seconds.
- * Original address: 0002:093F.
  */
 void
 busychk(void)
@@ -831,7 +815,6 @@ busychk(void)
 /*
  * Global command handler: the module's commands, and messages to a channel.
  * Returns 1 or -1 if the input was for this module, 0 if not.
- * Original address: 0x004019F2.
  */
 INT
 command(VOID)
@@ -839,7 +822,6 @@ command(VOID)
 /*
  * Global command handler: the module's commands, and messages to a channel.
  * Returns 1 or -1 if the input was for this module, 0 if not.
- * Original address: 0002:0AF2.
  */
 int
 command(void)
@@ -1649,7 +1631,6 @@ command(void)
 #ifdef GCWINNT
 /*
  * Exchange the frequencies of two channels of the current user.
- * Original address: 0x0040401F.
  */
 VOID
 swapchn(
@@ -1658,7 +1639,6 @@ INT chn2)
 #else
 /*
  * Exchange the frequencies of two channels of the current user.
- * Original address: 0002:2ED1.
  */
 void
 swapchn(
@@ -1680,14 +1660,12 @@ int chn2)
 #ifdef GCWINNT
 /*
  * Log a user on: load the record, or make one, and announce the user.
- * Original address: 0x00404052.
  */
 INT
 gclogon(VOID)
 #else
 /*
  * Log a user on: load the record, or make one, and announce the user.
- * Original address: 0002:2F3B.
  */
 int
 gclogon(void)
@@ -1775,14 +1753,12 @@ gclogon(void)
 #ifdef GCWINNT
 /*
  * Close the files when the system shuts down.
- * Original address: 0x0040425D.
  */
 VOID
 gcfinish(VOID)
 #else
 /*
  * Close the files when the system shuts down.
- * Original address: 0002:31D5.
  */
 void
 gcfinish(void)
@@ -1799,14 +1775,12 @@ gcfinish(void)
 #ifdef GCWINNT
 /*
  * Announce that a user leaves, and save the user's record.
- * Original address: 0x00404276.
  */
 VOID
 gchangup(VOID)
 #else
 /*
  * Announce that a user leaves, and save the user's record.
- * Original address: 0002:3201.
  */
 void
 gchangup(void)
@@ -1858,14 +1832,12 @@ gchangup(void)
 #ifdef GCWINNT
 /*
  * Count down the demo days at midnight.
- * Original address: 0x00404388.
  */
 VOID
 gcmidnt(VOID)
 #else
 /*
  * Count down the demo days at midnight.
- * Original address: 0002:337A.
  */
 void
 gcmidnt(void)
@@ -1900,7 +1872,6 @@ gcmidnt(void)
 #ifdef GCWINNT
 /*
  * Delete the record of a deleted account.
- * Original address: 0x004043FF.
  */
 VOID
 gcdelact(
@@ -1908,7 +1879,6 @@ CHAR *userid)
 #else
 /*
  * Delete the record of a deleted account.
- * Original address: 0002:33F5.
  */
 void
 gcdelact(
@@ -1930,14 +1900,12 @@ char *userid)
 #ifdef GCWINNT
 /*
  * Compare the activation code with that of this system.
- * Original address: 0x0040442D.
  */
 VOID
 chkreg(VOID)
 #else
 /*
  * Compare the activation code with that of this system.
- * Original address: 0002:3436.
  */
 void
 chkreg(void)
@@ -1971,7 +1939,6 @@ chkreg(void)
 #ifdef GCWINNT
 /*
  * Send a message to everybody else on the current channel's frequency.
- * Original address: 0x004044C6.
  */
 VOID
 toothers(
@@ -1982,7 +1949,6 @@ CHAR *insert3)
 #else
 /*
  * Send a message to everybody else on the current channel's frequency.
- * Original address: 0002:34E9.
  */
 void
 toothers(
@@ -2022,7 +1988,6 @@ char *insert3)
 #ifdef GCWINNT
 /*
  * Send a text to everybody on the current channel's frequency.
- * Original address: 0x004045C1.
  */
 VOID
 texttoall(
@@ -2030,7 +1995,6 @@ CHAR *text)
 #else
 /*
  * Send a text to everybody on the current channel's frequency.
- * Original address: 0002:3658.
  */
 void
 texttoall(
@@ -2065,7 +2029,6 @@ char *text)
 #ifdef GCWINNT
 /*
  * Send a message to one user, on every channel with the current frequency.
- * Original address: 0x00404698.
  */
 VOID
 toone(
@@ -2077,7 +2040,6 @@ CHAR *insert3)
 #else
 /*
  * Send a message to one user, on every channel with the current frequency.
- * Original address: 0002:3795.
  */
 void
 toone(
@@ -2113,7 +2075,6 @@ char *insert3)
 #ifdef GCWINNT
 /*
  * Send a message about a secret action to one user.
- * Original address: 0x0040476D.
  */
 VOID
 tosecret(
@@ -2126,7 +2087,6 @@ CHAR *insert3)
 #else
 /*
  * Send a message about a secret action to one user.
- * Original address: 0002:38B0.
  */
 void
 tosecret(
@@ -2168,7 +2128,6 @@ char *insert3)
 #ifdef GCWINNT
 /*
  * Send the start of an action to one user.
- * Original address: 0x00404868.
  */
 VOID
 begone(
@@ -2176,7 +2135,6 @@ INT unum)
 #else
 /*
  * Send the start of an action to one user.
- * Original address: 0002:39F1.
  */
 void
 begone(
@@ -2195,14 +2153,12 @@ int unum)
 #ifdef GCWINNT
 /*
  * Send the start of an action to everybody on the frequency.
- * Original address: 0x004048B8.
  */
 VOID
 begall(VOID)
 #else
 /*
  * Send the start of an action to everybody on the frequency.
- * Original address: 0002:3A57.
  */
 void
 begall(void)
@@ -2234,7 +2190,6 @@ begall(void)
 /*
  * Send a message to everybody on the frequency but two users: the current
  * one and another.
- * Original address: 0x00404942.
  */
 VOID
 torest(
@@ -2247,7 +2202,6 @@ CHAR *insert3)
 /*
  * Send a message to everybody on the frequency but two users: the current
  * one and another.
- * Original address: 0002:3B2E.
  */
 void
 torest(
@@ -2288,7 +2242,6 @@ char *insert3)
 #ifdef GCWINNT
 /*
  * Send the output buffer to the same users as torest().  Never called.
- * Original address: 0x00404A53.
  */
 VOID
 begrest(
@@ -2296,7 +2249,6 @@ INT notunum)
 #else
 /*
  * Send the output buffer to the same users as torest().  Never called.
- * Original address: 0002:3CA8.
  */
 void
 begrest(
@@ -2328,7 +2280,6 @@ int notunum)
 /*
  * Handle an action word, a directed message or "ga".
  * Returns 1 if the input was one of them, 0 if it is an ordinary message.
- * Original address: 0x00404AE7.
  */
 INT
 doaction(VOID)
@@ -2336,7 +2287,6 @@ doaction(VOID)
 /*
  * Handle an action word, a directed message or "ga".
  * Returns 1 if the input was one of them, 0 if it is an ordinary message.
- * Original address: 0002:3D7F.
  */
 int
 doaction(void)
@@ -2393,14 +2343,12 @@ doaction(void)
 #ifdef GCWINNT
 /*
  * Do an action that is not directed at anybody.
- * Original address: 0x00404C53.
  */
 INT
 simple(VOID)
 #else
 /*
  * Do an action that is not directed at anybody.
- * Original address: 0002:3F3C.
  */
 int
 simple(void)
@@ -2426,14 +2374,12 @@ simple(void)
 #ifdef GCWINNT
 /*
  * Do an action that is directed at a user, or at everybody.
- * Original address: 0x00404D23.
  */
 INT
 directed(VOID)
 #else
 /*
  * Do an action that is directed at a user, or at everybody.
- * Original address: 0002:4002.
  */
 int
 directed(void)
@@ -2507,14 +2453,12 @@ directed(void)
 #ifdef GCWINNT
 /*
  * Do an action that may be directed at somebody or not.
- * Original address: 0x00405020.
  */
 INT
 either(VOID)
 #else
 /*
  * Do an action that may be directed at somebody or not.
- * Original address: 0002:433B.
  */
 int
 either(void)
@@ -2538,14 +2482,12 @@ either(void)
 #ifdef GCWINNT
 /*
  * Do an action that comes with words of the user's own.
- * Original address: 0x00405041.
  */
 VOID
 typed(VOID)
 #else
 /*
  * Do an action that comes with words of the user's own.
- * Original address: 0002:4367.
  */
 void
 typed(void)
@@ -2579,7 +2521,6 @@ typed(void)
 #ifdef GCWINNT
 /*
  * Get "her" or "his" for a user.
- * Original address: 0x0040513B.
  */
 CHAR *
 hisher(
@@ -2587,7 +2528,6 @@ INT unum)
 #else
 /*
  * Get "her" or "his" for a user.
- * Original address: 0002:4450.
  */
 char *
 hisher(
@@ -2600,14 +2540,12 @@ int unum)
 #ifdef GCWINNT
 /*
  * Handle "ga".
- * Original address: 0x0040515E.
  */
 VOID
 goahead(VOID)
 #else
 /*
  * Handle "ga".
- * Original address: 0002:4481.
  */
 void
 goahead(void)
@@ -2622,14 +2560,12 @@ goahead(void)
 #ifdef GCWINNT
 /*
  * Check whether the current user may use the action word found.
- * Original address: 0x004051BA.
  */
 INT
 mayuse(VOID)
 #else
 /*
  * Check whether the current user may use the action word found.
- * Original address: 0002:450B.
  */
 int
 mayuse(void)
@@ -2650,14 +2586,12 @@ mayuse(void)
 #ifdef GCWINNT
 /*
  * Load the action words of the message file.
- * Original address: 0x004051F5.
  */
 VOID
 loadacts(VOID)
 #else
 /*
  * Load the action words of the message file.
- * Original address: 0002:4566.
  */
 void
 loadacts(void)
@@ -2703,12 +2637,10 @@ loadacts(void)
 #ifdef GCWINNT
 /*
  * Find an action word by binary search.
- * Original address: 0x0040530B.
  */
 #else
 /*
  * Find an action word by binary search.
- * Original address: 0002:46AF.
  */
 #endif
 struct action *
@@ -2764,7 +2696,6 @@ char *word)
 /*
  * Find the users on the frequency whose user-id starts with a name.
  * Returns how many; if one, that is the "other" user afterwards.
- * Original address: 0x00405389.
  */
 INT
 findusr(
@@ -2774,7 +2705,6 @@ INT exact)                         /* 1=the full user-id is enough         */
 /*
  * Find the users on the frequency whose user-id starts with a name.
  * Returns how many; if one, that is the "other" user afterwards.
- * Original address: 0002:478B.
  */
 int
 findusr(
@@ -2834,14 +2764,12 @@ int exact)                         /* 1=the full user-id is enough         */
 #ifdef GCWINNT
 /*
  * Text variable GCHAT_COMMAND: the module's command.
- * Original address: 0x00405496.
  */
 CHAR *
 tvcmd(VOID)
 #else
 /*
  * Text variable GCHAT_COMMAND: the module's command.
- * Original address: 0002:4930.
  */
 char *
 tvcmd(void)
@@ -2853,14 +2781,12 @@ tvcmd(void)
 #ifdef GCWINNT
 /*
  * Text variable GCHAT_INCHAT: the command for BBS commands in inchat mode.
- * Original address: 0x0040549C.
  */
 CHAR *
 tvinch(VOID)
 #else
 /*
  * Text variable GCHAT_INCHAT: the command for BBS commands in inchat mode.
- * Original address: 0002:4941.
  */
 char *
 tvinch(void)
@@ -2872,14 +2798,12 @@ tvinch(void)
 #ifdef GCWINNT
 /*
  * Text variable GCHAT_SUPERCMD: the command for the current channel.
- * Original address: 0x004054A2.
  */
 CHAR *
 tvsuper(VOID)
 #else
 /*
  * Text variable GCHAT_SUPERCMD: the command for the current channel.
- * Original address: 0002:4952.
  */
 char *
 tvsuper(void)
@@ -2891,14 +2815,12 @@ tvsuper(void)
 #ifdef GCWINNT
 /*
  * Text variable GCHAT_POWCMD0: the command for channel 0.
- * Original address: 0x004054A8.
  */
 CHAR *
 tvpow0(VOID)
 #else
 /*
  * Text variable GCHAT_POWCMD0: the command for channel 0.
- * Original address: 0002:4963.
  */
 char *
 tvpow0(void)
@@ -2910,14 +2832,12 @@ tvpow0(void)
 #ifdef GCWINNT
 /*
  * Text variable GCHAT_POWCMD1: the command for channel 1.
- * Original address: 0x004054AE.
  */
 CHAR *
 tvpow1(VOID)
 #else
 /*
  * Text variable GCHAT_POWCMD1: the command for channel 1.
- * Original address: 0002:4974.
  */
 char *
 tvpow1(void)
@@ -2929,14 +2849,12 @@ tvpow1(void)
 #ifdef GCWINNT
 /*
  * Text variable GCHAT_POWCMD2: the command for channel 2.
- * Original address: 0x004054B4.
  */
 CHAR *
 tvpow2(VOID)
 #else
 /*
  * Text variable GCHAT_POWCMD2: the command for channel 2.
- * Original address: 0002:4985.
  */
 char *
 tvpow2(void)
@@ -2948,14 +2866,12 @@ tvpow2(void)
 #ifdef GCWINNT
 /*
  * Text variable GCHAT_MAXPUBF: the highest public frequency.
- * Original address: 0x004054BA.
  */
 CHAR *
 tvmaxpub(VOID)
 #else
 /*
  * Text variable GCHAT_MAXPUBF: the highest public frequency.
- * Original address: 0002:4996.
  */
 char *
 tvmaxpub(void)
@@ -2967,14 +2883,12 @@ tvmaxpub(void)
 #ifdef GCWINNT
 /*
  * Text variable GCHAT_DIRECT: the start of a directed message.
- * Original address: 0x004054C7.
  */
 CHAR *
 tvdirect(VOID)
 #else
 /*
  * Text variable GCHAT_DIRECT: the start of a directed message.
- * Original address: 0002:49B2.
  */
 char *
 tvdirect(void)
@@ -2986,14 +2900,12 @@ tvdirect(void)
 #ifdef GCWINNT
 /*
  * Load the options of the message file; also called when it was changed.
- * Original address: 0x004054CD.
  */
 VOID EXPORT
 reload__rifchat(VOID)
 #else
 /*
  * Load the options of the message file; also called when it was changed.
- * Original address: 0002:49C3.
  */
 void EXPORT
 reload__rifchat(void)
@@ -3038,7 +2950,6 @@ reload__rifchat(void)
 /*
  * Send a directed message, visible to everybody on the frequency.
  * The user-id may have spaces: take words until one user is left.
- * Original address: 0x004056F7.
  */
 VOID
 dirmsg(VOID)
@@ -3046,7 +2957,6 @@ dirmsg(VOID)
 /*
  * Send a directed message, visible to everybody on the frequency.
  * The user-id may have spaces: take words until one user is left.
- * Original address: 0002:4C10.
  */
 void
 dirmsg(void)
